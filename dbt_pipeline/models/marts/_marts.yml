@@ -1,0 +1,201 @@
+version: 2
+
+# Schema công bố (NFR-02): dashboard và mọi bên dùng kho đọc đúng các bảng này.
+# - config.meta.khoa_chinh : khóa chính của bảng (FR-01, vẽ sơ đồ).
+# - test relationships     : khóa nối giữa các bảng (FR-01).
+# - meta.nguon của từng cột: bảng.cột trong bản trích, hoặc "cột tính" (FR-02).
+models:
+  - name: dim_don_vi
+    description: Đơn vị (khoa). Nguồn dm_don_vi.
+    config: {meta: {khoa_chinh: [ma_don_vi], thuc_the: Đơn vị}}
+    columns:
+      - name: ma_don_vi
+        meta: {nguon: dm_don_vi.ma_don_vi}
+        data_tests: [unique, not_null]
+      - name: ten_don_vi
+        meta: {nguon: dm_don_vi.ten}
+
+  - name: dim_nganh
+    description: Ngành đào tạo kèm đơn vị quản lý. Nguồn dm_nganh, dm_don_vi.
+    config: {meta: {khoa_chinh: [ma_nganh], thuc_the: Ngành}}
+    columns:
+      - name: ma_nganh
+        meta: {nguon: dm_nganh.ma_nganh}
+        data_tests: [unique, not_null]
+      - name: ten_nganh
+        meta: {nguon: dm_nganh.ten}
+      - name: ma_don_vi
+        meta: {nguon: dm_nganh.ma_don_vi}
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_don_vi'), field: ma_don_vi}}
+      - name: ten_don_vi
+        meta: {nguon: dm_don_vi.ten}
+
+  - name: dim_chuong_trinh
+    description: Chương trình đào tạo. Nguồn dm_chuong_trinh.
+    config: {meta: {khoa_chinh: [ma_ctdt], thuc_the: Chương trình}}
+    columns:
+      - name: ma_ctdt
+        meta: {nguon: dm_chuong_trinh.ma_ctdt}
+        data_tests: [unique, not_null]
+      - name: ma_nganh
+        meta: {nguon: dm_chuong_trinh.ma_nganh}
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_nganh'), field: ma_nganh}}
+      - name: ma_don_vi
+        meta: {nguon: "cột tính (dm_nganh.ma_don_vi qua ma_nganh)"}
+      - name: nam_ap_dung
+        meta: {nguon: dm_chuong_trinh.nam_ap_dung}
+      - name: so_nam_chuan
+        meta: {nguon: dm_chuong_trinh.so_nam_chuan}
+
+  - name: dim_nam_hoc
+    description: Năm học. Nguồn dm_nam_hoc.
+    config: {meta: {khoa_chinh: [nam_hoc], thuc_the: Năm học}}
+    columns:
+      - name: nam_hoc
+        meta: {nguon: dm_nam_hoc.nam_hoc}
+        data_tests: [unique, not_null]
+      - name: bat_dau
+        meta: {nguon: dm_nam_hoc.bat_dau}
+      - name: ket_thuc
+        meta: {nguon: dm_nam_hoc.ket_thuc}
+
+  - name: dim_nguoi_hoc
+    description: Một dòng mỗi người học (mã giả), từ các dòng hợp lệ của nguoi_hoc_nam.
+    config: {meta: {khoa_chinh: [ma_nguoi_hoc_bam], thuc_the: Người học}}
+    columns:
+      - name: ma_nguoi_hoc_bam
+        meta: {nguon: nguoi_hoc_nam.ma_nguoi_hoc_bam}
+        data_tests: [unique, not_null]
+      - name: gioi_tinh
+        meta: {nguon: nguoi_hoc_nam.gioi_tinh}
+      - name: khoa_tuyen
+        meta: {nguon: nguoi_hoc_nam.khoa_tuyen}
+      - name: ma_nganh
+        meta: {nguon: nguoi_hoc_nam.ma_nganh}
+      - name: ma_ctdt
+        meta: {nguon: nguoi_hoc_nam.ma_ctdt}
+
+  - name: fct_nguoi_hoc_nam
+    description: >
+      Người học × năm học, chỉ dòng nối đủ khóa (DR-01). Dòng lỗi ở audit.loi_khoa.
+    config: {meta: {khoa_chinh: [ma_nguoi_hoc_bam, nam_hoc], thuc_the: Người học theo năm học}}
+    columns:
+      - name: ma_nguoi_hoc_bam
+        meta: {nguon: nguoi_hoc_nam.ma_nguoi_hoc_bam}
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_nguoi_hoc'), field: ma_nguoi_hoc_bam}}
+      - name: nam_hoc
+        meta: {nguon: nguoi_hoc_nam.nam_hoc}
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_nam_hoc'), field: nam_hoc}}
+      - name: ma_nganh
+        meta: {nguon: nguoi_hoc_nam.ma_nganh}
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_nganh'), field: ma_nganh}}
+      - name: ma_ctdt
+        meta: {nguon: nguoi_hoc_nam.ma_ctdt}
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_chuong_trinh'), field: ma_ctdt}}
+      - name: ma_don_vi
+        meta: {nguon: "cột tính (dm_nganh.ma_don_vi qua ma_nganh)"}
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_don_vi'), field: ma_don_vi}}
+      - name: khoa_tuyen
+        meta: {nguon: nguoi_hoc_nam.khoa_tuyen}
+      - name: gioi_tinh
+        meta: {nguon: nguoi_hoc_nam.gioi_tinh}
+        data_tests:
+          - accepted_values: {arguments: {values: ['Nam', 'Nữ']}}
+      - name: trang_thai
+        meta: {nguon: nguoi_hoc_nam.trang_thai}
+        data_tests:
+          - accepted_values: {arguments: {values: ['dang_hoc', 'thoi_hoc', 'tot_nghiep']}}
+
+  - name: fct_can_bo_nam
+    description: Cán bộ × năm học, chỉ dòng nối đủ khóa.
+    config: {meta: {khoa_chinh: [ma_can_bo_bam, nam_hoc], thuc_the: Cán bộ theo năm học}}
+    columns:
+      - name: ma_can_bo_bam
+        meta: {nguon: can_bo_nam.ma_can_bo_bam}
+        data_tests: [not_null]
+      - name: nam_hoc
+        meta: {nguon: can_bo_nam.nam_hoc}
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_nam_hoc'), field: nam_hoc}}
+      - name: ma_don_vi
+        meta: {nguon: can_bo_nam.ma_don_vi}
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_don_vi'), field: ma_don_vi}}
+      - name: hoc_vi
+        meta: {nguon: can_bo_nam.hoc_vi}
+      - name: chuc_danh
+        meta: {nguon: can_bo_nam.chuc_danh}
+
+  - name: dim_chi_so
+    description: Danh mục chỉ số (FR-07). nghiem_thu = false khi bản trích không có cột nguồn.
+    config: {meta: {khoa_chinh: [ma_chi_so], thuc_the: Chỉ số}}
+    columns:
+      - name: ma_chi_so
+        meta: {nguon: metric_definitions.ma}
+        data_tests: [unique, not_null]
+      - name: ten_chi_so
+        meta: {nguon: metric_definitions.ten}
+        data_tests: [not_null]
+      - name: cong_thuc
+        meta: {nguon: metric_definitions.cong_thuc}
+        data_tests: [not_null]
+      - name: cot_nguon
+        meta: {nguon: metric_definitions.cot_nguon}
+        data_tests: [not_null]
+      - name: don_vi_tinh
+        meta: {nguon: metric_definitions.don_vi_tinh}
+        data_tests: [not_null]
+      - name: nghiem_thu
+        meta: {nguon: "cột tính (cot_nguon có trong bản trích)"}
+      - name: ly_do_khong_nghiem_thu
+        meta: {nguon: "cột tính"}
+
+  - name: fct_chi_so
+    description: >
+      Bảng chỉ số (IF-03, DR-04): một dòng = chỉ số × năm học (hoặc khóa) × chiều phân tích.
+      Dashboard chỉ đọc bảng này (FR-08, FR-09).
+    config: {meta: {khoa_chinh: [ma_chi_so, nam_hoc, chieu, ma_chieu], thuc_the: Giá trị chỉ số}}
+    columns:
+      - name: ma_chi_so
+        meta: {nguon: metric_definitions.ma}
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_chi_so'), field: ma_chi_so}}
+      - name: ten_chi_so
+        meta: {nguon: metric_definitions.ten}
+      - name: nam_hoc
+        meta: {nguon: "nguoi_hoc_nam.nam_hoc / can_bo_nam.nam_hoc (M04, M05: cột tính 'khóa 2022')"}
+        data_tests: [not_null]
+      - name: chieu
+        meta: {nguon: "cột tính (toàn trường / ngành / đơn vị)"}
+        data_tests:
+          - accepted_values: {arguments: {values: ['toàn trường', 'ngành', 'đơn vị']}}
+      - name: ma_chieu
+        meta: {nguon: "cột tính (nguoi_hoc_nam.ma_nganh / dm_nganh.ma_don_vi / can_bo_nam.ma_don_vi)"}
+        data_tests: [not_null]
+      - name: ten_chieu
+        meta: {nguon: "dm_nganh.ten / dm_don_vi.ten"}
+        data_tests: [not_null]
+      - name: gia_tri
+        meta: {nguon: "cột tính (theo cong_thuc)"}
+        data_tests: [not_null]
+      - name: don_vi_tinh
+        meta: {nguon: metric_definitions.don_vi_tinh}
+      - name: cong_thuc
+        meta: {nguon: metric_definitions.cong_thuc}
+        data_tests: [not_null]
+      - name: cot_nguon
+        meta: {nguon: metric_definitions.cot_nguon}

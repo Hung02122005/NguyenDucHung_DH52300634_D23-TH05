@@ -1,0 +1,9 @@
+# Sinh tu dong khi chay dbt / app
+dbt_pipeline/target/
+dbt_pipeline/logs/
+dbt_pipeline/.user.yml
+dbt_pipeline/dbt_packages/
+output/kho_du_lieu/
+output/lan_chay/
+__pycache__/
+dbt_pipeline/seeds/

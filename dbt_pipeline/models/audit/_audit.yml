@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: loi_khoa
+    description: >
+      Bảng lỗi khóa (FR-06, DR-03). Một dòng / dòng nguồn không nối được khóa
+      bắt buộc, kèm bảng nguồn, khóa và lý do. Không đi vào fct_* hay bảng chỉ số.
+    config: {meta: {khoa_chinh: [ma_loi], thuc_the: Dòng lỗi khóa}}
+    columns:
+      - name: ma_loi
+        description: md5(bang_nguon|khoa_nguon) — ổn định giữa các lần chạy.
+        meta: {nguon: "cột tính (md5 bảng nguồn + khóa)"}
+        data_tests: [unique, not_null]
+      - name: bang_nguon
+        meta: {nguon: "cột tính (tên bảng bản trích)"}
+        data_tests:
+          - accepted_values: {arguments: {values: ['nguoi_hoc_nam', 'can_bo_nam']}}
+      - name: khoa_nguon
+        meta: {nguon: "cột tính (mã giả + năm học của dòng nguồn)"}
+      - name: ma_doi_tuong_bam
+        meta: {nguon: "nguoi_hoc_nam.ma_nguoi_hoc_bam / can_bo_nam.ma_can_bo_bam"}
+      - name: ma_nganh
+        meta: {nguon: nguoi_hoc_nam.ma_nganh}
+      - name: ma_ctdt
+        meta: {nguon: nguoi_hoc_nam.ma_ctdt}
+      - name: ma_don_vi
+        meta: {nguon: can_bo_nam.ma_don_vi}
+      - name: nam_hoc
+        meta: {nguon: "nguoi_hoc_nam.nam_hoc / can_bo_nam.nam_hoc"}
+      - name: ly_do
+        meta: {nguon: "cột tính (khóa không nối được)"}
+        data_tests: [not_null]

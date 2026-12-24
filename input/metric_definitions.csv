@@ -1,0 +1,11 @@
+ma,ten,cong_thuc,cot_nguon,don_vi_tinh
+M01,"Số người học theo ngành, năm học","COUNT(DISTINCT ma_nguoi_hoc_bam) theo ma_nganh, nam_hoc",nguoi_hoc_nam,người
+M02,Tỷ lệ nữ,nữ / tổng người học theo năm học × 100,nguoi_hoc_nam.gioi_tinh,%
+M03,Số người học thôi học theo năm,COUNT trang_thai = thoi_hoc theo nam_hoc,nguoi_hoc_nam.trang_thai,người
+M04,Tỷ lệ thôi học khóa 2022 (tích lũy),người khóa 2022 có thoi_hoc / người khóa 2022 × 100,nguoi_hoc_nam,%
+M05,Tỷ lệ tốt nghiệp đúng hạn khóa 2022,người khóa 2022 tot_nghiep năm 2025-2026 / người khóa 2022 × 100,nguoi_hoc_nam,%
+M06,"Số giảng viên theo đơn vị, năm học",COUNT(DISTINCT ma_can_bo_bam),can_bo_nam,người
+M07,Tỷ lệ giảng viên có học vị tiến sĩ,hoc_vi = TS / tổng × 100 theo năm học,can_bo_nam.hoc_vi,%
+M08,Tỷ lệ người học trên giảng viên theo đơn vị,người học đang học của đơn vị / giảng viên của đơn vị,"nguoi_hoc_nam, dm_nganh, can_bo_nam",lần
+M09,Số chương trình đào tạo đang áp dụng,COUNT dm_chuong_trinh có người học trong năm,"dm_chuong_trinh, nguoi_hoc_nam",chương trình
+M10,Tỷ lệ có việc làm sau tốt nghiệp,KHÔNG ĐƯA VÀO NGHIỆM THU — bản trích không có cột việc làm,(không có),%

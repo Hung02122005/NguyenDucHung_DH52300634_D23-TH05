@@ -1,0 +1,24 @@
+# Đặt file này ngay trong dự án; chạy dbt với --profiles-dir .
+# (scripts/chay_hai_lan.py đã tự truyền tham số này.)
+kho_kiem_dinh:
+  target: duckdb
+  outputs:
+    # Mặc định: DuckDB một file, không cần cài máy chủ.
+    # Đường dẫn tính từ thư mục dbt_pipeline/ -> file kho nằm ở output/kho_du_lieu/.
+    duckdb:
+      type: duckdb
+      path: "{{ env_var('KHO_DUCKDB_PATH', '../output/kho_du_lieu/kho_kiem_dinh.duckdb') }}"
+      threads: 4
+
+    # Tùy chọn: PostgreSQL lab (cần: pip install dbt-postgres).
+    # Tài khoản này chỉ được ghi vào CSDL kho phân tích, KHÔNG có quyền
+    # trên kho nghiệp vụ HEMIS-DWH (NFR-01).
+    postgres:
+      type: postgres
+      host: "{{ env_var('KHO_PG_HOST', 'localhost') }}"
+      port: "{{ env_var('KHO_PG_PORT', '5432') | int }}"
+      user: "{{ env_var('KHO_PG_USER', 'kho_etl') }}"
+      password: "{{ env_var('KHO_PG_PASSWORD', '') }}"
+      dbname: "{{ env_var('KHO_PG_DB', 'kho_kiem_dinh') }}"
+      schema: public
+      threads: 4

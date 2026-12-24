@@ -1,0 +1,86 @@
+name: kho_kiem_dinh
+version: "1.0.0"
+config-version: 2
+profile: kho_kiem_dinh
+
+model-paths: ["models"]
+# seeds/ là BẢN SAO LÀM VIỆC do app chép từ thư mục input người dùng chọn.
+# Không trỏ seed-paths ra ngoài dự án (vd. ../input): dbt ghi file biên dịch
+# theo đường dẫn tương đối của seed và sẽ GHI ĐÈ lên CSV gốc.
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+# Tất cả model là table (không incremental) -> mỗi lần chạy dựng lại toàn bộ
+# từ bản trích, nên chạy lại bao nhiêu lần cũng cho cùng số dòng (FR-05).
+models:
+  kho_kiem_dinh:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +schema: core
+      +materialized: table
+    audit:
+      +schema: audit
+      +materialized: table
+
+seeds:
+  kho_kiem_dinh:
+    +schema: raw
+    +quote_columns: false
+    # Ép mọi cột mã về chuỗi để không mất số 0 đầu / không bị suy kiểu sai.
+    nguoi_hoc_nam:
+      +column_types:
+        ma_nguoi_hoc_bam: varchar
+        ma_nganh: varchar
+        ma_ctdt: varchar
+        nam_hoc: varchar
+        khoa_tuyen: integer
+        gioi_tinh: varchar
+        trang_thai: varchar
+    can_bo_nam:
+      +column_types:
+        ma_can_bo_bam: varchar
+        ma_don_vi: varchar
+        hoc_vi: varchar
+        chuc_danh: varchar
+        nam_hoc: varchar
+    dm_nganh:
+      +column_types:
+        ma_nganh: varchar
+        ten: varchar
+        ma_don_vi: varchar
+    dm_chuong_trinh:
+      +column_types:
+        ma_ctdt: varchar
+        ma_nganh: varchar
+        nam_ap_dung: integer
+        so_nam_chuan: integer
+    dm_don_vi:
+      +column_types:
+        ma_don_vi: varchar
+        ten: varchar
+    dm_nam_hoc:
+      +column_types:
+        nam_hoc: varchar
+        bat_dau: date
+        ket_thuc: date
+    metric_definitions:
+      +column_types:
+        ma: varchar
+        ten: varchar
+        cong_thuc: varchar
+        cot_nguon: varchar
+        don_vi_tinh: varchar
+    dap_an_chi_so:
+      +column_types:
+        ma_chi_so: varchar
+        nam_hoc_hoac_khoa: varchar
+        chieu: varchar
+        gia_tri: double
